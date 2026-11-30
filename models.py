@@ -1,12 +1,11 @@
-
 from sqlalchemy import (
+    CheckConstraint,
     Column,
+    DateTime,
+    ForeignKey,
     Integer,
     Numeric,
     String,
-    ForeignKey,
-    DateTime,
-    CheckConstraint,
     func,
 )
 from sqlalchemy.orm import relationship
@@ -22,21 +21,16 @@ class Customer(Base):
     balance = Column(Numeric(12, 2), nullable=False)
     phone_number = Column(String(20), nullable=True)
 
-    transactions = relationship(
-        "Transaction",
-        back_populates="customer",
-        passive_deletes="all"
-    )
+    transactions = relationship("Transaction", back_populates="customer")
 
 
 class Transaction(Base):
     __tablename__ = "transactions"
 
     __table_args__ = (
-        CheckConstraint("amount > 0", name="ck_transaction_amount"),
+        CheckConstraint("amount > 0", name="ck_transaction_positive_amount"),
         CheckConstraint(
-            "transaction_type IN ('deposit', 'withdrawal')",
-            name="ck_transaction_type"
+            "transaction_type IN ('deposit', 'withdrawal')", name="ck_transaction_type"
         ),
     )
 
@@ -46,7 +40,7 @@ class Transaction(Base):
         Integer,
         ForeignKey("customers.id", ondelete="RESTRICT"),
         nullable=False,
-        index=True
+        index=True,
     )
 
     transaction_type = Column(String(20), nullable=False)
@@ -54,12 +48,36 @@ class Transaction(Base):
     amount = Column(Numeric(12, 2), nullable=False)
 
     created_at = Column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        nullable=False
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
-    customer = relationship(
-        "Customer",
-        back_populates="transactions"
+    customer = relationship("Customer", back_populates="transactions")
+
+
+class Transfer(Base):
+    __tablename__ = "transfers"
+
+    __table_args__ = (
+        CheckConstraint("amount > 0", name="ck_transfer_positive_amount"),
+        CheckConstraint(
+            "sender_id <> receiver_id", name="ck_transfer_different_accounts"
+        ),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    sender_id = Column(
+        Integer, ForeignKey("customers.id", ondelete="RESTRICT"), nullable=False
+    )
+
+    receiver_id = Column(
+        Integer, ForeignKey("customers.id", ondelete="RESTRICT"), nullable=False
+    )
+
+    amount = Column(Numeric(12, 2), nullable=False)
+
+    idempotency_key = Column(String(100), unique=True, nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )

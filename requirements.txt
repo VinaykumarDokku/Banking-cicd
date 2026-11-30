@@ -4,3 +4,7 @@ sqlalchemy>=2.0
 psycopg[binary]
 pydantic
 alembic
+pytest
+httpx
+pytest-cov
+ruff

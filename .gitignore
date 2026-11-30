@@ -2,3 +2,25 @@
 .env
 .venv/
 __pycache__/
+
+# Testing and coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets and backups
+.env
+*.backup
+
+# Previous learning project
+/day21_banking_docker/
+
+# Local development files
+.DS_Store
+.vscode/

@@ -26,8 +26,17 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install pytest httpx ruff
 
-      - name: Run tests
-        run: python -m pytest -v
+      
+     
+      - name: Run tests with coverage
+        run: |
+          python -m pytest tests/ -v \
+            --cov=main \
+            --cov=models \
+            --cov=schemas \
+            --cov=database \
+            --cov-report=term-missing \
+            --cov-fail-under=90
 
       - name: Check code quality
         run: |
@@ -36,4 +45,3 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t banking-api .
-
