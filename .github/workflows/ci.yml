@@ -43,13 +43,15 @@ jobs:
           pip install -r requirements.txt
           pip install pytest pytest-cov ruff
 
-      - name: Run tests with coverage
+      -      - name: Run tests with coverage
         run: |
           python -m pytest tests/ -v \
             --cov=main \
             --cov=models \
             --cov=schemas \
             --cov=database \
+            --cov=logging_config \
+            --cov=middleware \
             --cov-report=term-missing \
             --cov-fail-under=90
 

@@ -1,9 +1,11 @@
 from fastapi import Depends, FastAPI, Header, HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from database import get_db
+from database import engine, get_db
+from logging_config import logger
+from middleware import request_logging_middleware
 from models import Customer, Transaction, Transfer
 from schemas import (
     CustomerCreate,
@@ -16,6 +18,7 @@ from schemas import (
 )
 
 app = FastAPI(title="Day 23 Banking API")
+app.middleware("http")(request_logging_middleware)
 
 
 @app.get("/")
@@ -240,3 +243,31 @@ def transfer_money(
     except SQLAlchemyError:
         db.rollback()
         raise HTTPException(status_code=500, detail="Transfer failed")
+
+
+@app.get("/health")
+def health_check():
+    return {
+        "status": "healthy",
+        "service": "banking-api",
+    }
+
+
+@app.get("/ready")
+def readiness_check():
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+
+        return {
+            "status": "ready",
+            "database": "connected",
+        }
+
+    except SQLAlchemyError:
+        logger.error("Database readiness check failed")
+
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable",
+        )
