@@ -2,9 +2,12 @@ name: Banking API CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - "day*"
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   test:
@@ -43,7 +46,7 @@ jobs:
           pip install -r requirements.txt
           pip install pytest pytest-cov ruff
 
-      -      - name: Run tests with coverage
+      - name: Run tests with coverage
         run: |
           python -m pytest tests/ -v \
             --cov=main \
