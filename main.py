@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from database import engine, get_db
 from logging_config import logger
+from metrics import setup_metrics
 from middleware import request_logging_middleware
 from models import Customer, Transaction, Transfer
 from schemas import (
@@ -19,6 +20,7 @@ from schemas import (
 
 app = FastAPI(title="Day 23 Banking API")
 app.middleware("http")(request_logging_middleware)
+setup_metrics(app)
 
 
 @app.get("/")
