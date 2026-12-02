@@ -2,6 +2,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
+from metrics import setup_metrics
 
 from database import engine, get_db
 from logging_config import logger
@@ -19,7 +20,7 @@ from schemas import (
 
 app = FastAPI(title="Day 23 Banking API")
 app.middleware("http")(request_logging_middleware)
-
+setup_metrics(app)
 
 @app.get("/")
 def home():
