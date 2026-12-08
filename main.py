@@ -1,3 +1,4 @@
+import asyncio
 from fastapi import Depends, FastAPI, Header, HTTPException
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -273,3 +274,12 @@ def readiness_check():
             status_code=503,
             detail="Database unavailable",
         )
+@app.get("/test/slow")
+async def slow_endpoint():
+    await asyncio.sleep(2)
+
+    return {
+        "status": "success",
+        "message": "Simulated slow API response",
+        "delay_seconds": 2,
+    }
