@@ -1,0 +1,19 @@
+
+.env
+.env.*
+.git
+
+# Local backup files
+**/*.bak
+**/*.save
+**/*.backup
+banking_backup.sql
+
+# Python and testing files
+.venv/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/

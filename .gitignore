@@ -24,3 +24,10 @@ __pycache__/
 # Local development files
 .DS_Store
 .vscode/
+
+.env
+.env.*
+# Local backup files
+*.bak
+*.save
+banking_backup.sql
